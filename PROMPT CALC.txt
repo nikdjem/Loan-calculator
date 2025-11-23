@@ -1,0 +1,2 @@
+
+Create a loan calculator in HTML + JS: enter the loan amount, the interest rate, and the number of month then display the repayment schedule
