@@ -72,9 +72,14 @@ function generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths) {
         remainingBalance -= principalPayment;
         
         // Round to avoid floating point errors
+        let actualPayment = monthlyPayment;
         if (month === numMonths) {
+            // Capture remaining balance before setting to 0, then adjust principal payment
+            const balanceAdjustment = remainingBalance;
             remainingBalance = 0;
-            principalPayment += remainingBalance + interestPayment - monthlyPayment;
+            principalPayment += balanceAdjustment;
+            // Final payment may differ slightly due to rounding adjustments
+            actualPayment = principalPayment + interestPayment;
         }
         
         totalPrincipal += principalPayment;
@@ -83,7 +88,7 @@ function generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths) {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${month}</td>
-            <td class="currency">${formatCurrency(monthlyPayment)}</td>
+            <td class="currency">${formatCurrency(actualPayment)}</td>
             <td class="currency">${formatCurrency(principalPayment)}</td>
             <td class="currency">${formatCurrency(interestPayment)}</td>
             <td class="currency">${formatCurrency(Math.max(0, remainingBalance))}</td>
@@ -92,10 +97,11 @@ function generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths) {
     }
     
     // Add totals row
+    const totalPayment = totalPrincipal + totalInterest;
     const totalsRow = document.createElement('tr');
     totalsRow.innerHTML = `
         <td><strong>Total</strong></td>
-        <td class="currency"><strong>${formatCurrency(monthlyPayment * numMonths)}</strong></td>
+        <td class="currency"><strong>${formatCurrency(totalPayment)}</strong></td>
         <td class="currency"><strong>${formatCurrency(totalPrincipal)}</strong></td>
         <td class="currency"><strong>${formatCurrency(totalInterest)}</strong></td>
         <td class="currency"><strong>€0.00</strong></td>
