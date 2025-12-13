@@ -335,11 +335,23 @@ if (monthlyRate === 0) {
 Final payment adjustment to ensure balance reaches exactly €0.00:
 
 ```javascript
+// Round to avoid floating point errors
+let actualPayment = monthlyPayment;
 if (month === numMonths) {
+    // Capture remaining balance before setting to 0, then adjust principal payment
+    const balanceAdjustment = remainingBalance;
     remainingBalance = 0;
-    principalPayment += remainingBalance + interestPayment - monthlyPayment;
+    principalPayment += balanceAdjustment;
+    // Final payment may differ slightly due to rounding adjustments
+    actualPayment = principalPayment + interestPayment;
 }
 ```
+
+**Why this fix is important:**
+- Captures the remaining balance **before** setting it to 0
+- Correctly adjusts the principal payment to account for rounding errors
+- Ensures the final balance is exactly €0.00
+- Displays the actual payment amount (which may differ slightly from the standard monthly payment)
 
 ---
 

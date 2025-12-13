@@ -35,14 +35,13 @@ function calculateLoan() {
         monthlyPayment = loanAmount * (numerator / denominator);
     }
     
-    // Update summary
-    document.getElementById('monthlyPayment').textContent = formatCurrency(monthlyPayment);
-    const totalAmount = monthlyPayment * numMonths;
-    document.getElementById('totalAmount').textContent = formatCurrency(totalAmount);
-    document.getElementById('totalInterest').textContent = formatCurrency(totalAmount - loanAmount);
+    // Generate repayment schedule (returns actual totals after rounding adjustments)
+    const scheduleTotals = generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths);
     
-    // Generate repayment schedule
-    generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths);
+    // Update summary with actual totals from schedule (accounts for final month adjustment)
+    document.getElementById('monthlyPayment').textContent = formatCurrency(monthlyPayment);
+    document.getElementById('totalAmount').textContent = formatCurrency(scheduleTotals.totalPayment);
+    document.getElementById('totalInterest').textContent = formatCurrency(scheduleTotals.totalInterest);
     
     // Show schedule section
     document.getElementById('scheduleSection').classList.add('visible');
@@ -107,6 +106,13 @@ function generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths) {
         <td class="currency"><strong>€0.00</strong></td>
     `;
     scheduleBody.appendChild(totalsRow);
+    
+    // Return actual totals for use in summary section
+    return {
+        totalPayment: totalPayment,
+        totalPrincipal: totalPrincipal,
+        totalInterest: totalInterest
+    };
 }
 
 function formatCurrency(amount) {

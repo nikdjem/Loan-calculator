@@ -143,17 +143,22 @@ export function calculateLoan(loanAmount, annualRate, numMonths) {
     monthlyPayment = loanAmount * (numerator / denominator);
   }
   
+  const scheduleData = generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths);
+  
   return {
     monthlyPayment,
-    totalAmount: monthlyPayment * numMonths,
-    totalInterest: (monthlyPayment * numMonths) - loanAmount,
-    schedule: generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths)
+    totalAmount: scheduleData.totalPayment,
+    totalInterest: scheduleData.totalInterest,
+    schedule: scheduleData.schedule,
+    totalPrincipal: scheduleData.totalPrincipal
   };
 }
 
 export function generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMonths) {
   const schedule = [];
   let remainingBalance = loanAmount;
+  let totalPrincipal = 0;
+  let totalInterest = 0;
   
   for (let month = 1; month <= numMonths; month++) {
     let interestPayment;
@@ -169,21 +174,35 @@ export function generateSchedule(loanAmount, monthlyRate, monthlyPayment, numMon
     
     remainingBalance -= principalPayment;
     
+    // Round to avoid floating point errors
+    let actualPayment = monthlyPayment;
     if (month === numMonths) {
+      // Capture remaining balance before setting to 0, then adjust principal payment
+      const balanceAdjustment = remainingBalance;
       remainingBalance = 0;
-      principalPayment += remainingBalance + interestPayment - monthlyPayment;
+      principalPayment += balanceAdjustment;
+      // Final payment may differ slightly due to rounding adjustments
+      actualPayment = principalPayment + interestPayment;
     }
+    
+    totalPrincipal += principalPayment;
+    totalInterest += interestPayment;
     
     schedule.push({
       month,
-      payment: monthlyPayment,
+      payment: actualPayment,
       principal: principalPayment,
       interest: interestPayment,
       balance: Math.max(0, remainingBalance)
     });
   }
   
-  return schedule;
+  return {
+    schedule,
+    totalPayment: totalPrincipal + totalInterest,
+    totalPrincipal,
+    totalInterest
+  };
 }
 ```
 
@@ -540,7 +559,7 @@ export default function App() {
                 <RepaymentSchedule
                   schedule={result.schedule}
                   totalPayment={result.totalAmount}
-                  totalPrincipal={result.totalAmount - result.totalInterest}
+                  totalPrincipal={result.totalPrincipal}
                   totalInterest={result.totalInterest}
                 />
               </>
